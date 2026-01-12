@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Page</title>
+</head>
+<body>
+<h2>Ваш профиль</h2>
+
+<form th:action="@{/logout}" method="POST">
+    <button type="submit">Выйти</button>
+</form>
+<hr>
+
+<p>ID: <span th:text="${user.id}"></span></p>
+<p>Имя: <span th:text="${user.name}"></span></p>
+<p>Возраст: <span th:text="${user.age}"></span></p>
+<p>Email (Логин): <span th:text="${user.email}"></span></p>
+<p>Ваши роли:
+    <span th:each="role : ${user.roles}" th:text="${role.name} + ' '"></span>
+</p>
+</body>
+</html>
