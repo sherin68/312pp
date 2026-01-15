@@ -18,55 +18,62 @@ import java.util.Set;
 @EntityScan("ru.kata.spring.boot_security.demo.model")
 @EnableJpaRepositories("ru.kata.spring.boot_security.demo.dao")
 public class SpringBootSecurityDemoApplication {
-	public static void main(String[] args) {
-		SpringApplication.run(SpringBootSecurityDemoApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(SpringBootSecurityDemoApplication.class, args);
+    }
 
-	@Bean
-	public CommandLineRunner initData(UserService userService, RoleDao roleDao) {
-		return args -> {
-			Role adminRole = roleDao.findByName("ROLE_ADMIN");
-			if (adminRole == null) {
-				adminRole = new Role("ROLE_ADMIN");
-				roleDao.save(adminRole);
-			}
 
-			Role userRole = roleDao.findByName("ROLE_USER");
-			if (userRole == null) {
-				userRole = new Role("ROLE_USER");
-				roleDao.save(userRole);
-			}
+    @Bean
+    public CommandLineRunner initData(UserService userService, RoleDao roleDao) {
+        return args -> {
+            Role adminRole = roleDao.findByName("ROLE_ADMIN");
+            if (adminRole == null) {
+                adminRole = new Role("ROLE_ADMIN");
+                roleDao.save(adminRole);
+            }
 
-			if (userService.findByName("admin") == null) {
-				User admin = new User();
-				admin.setName("admin");
-				admin.setPassword("admin");
-				admin.setEmail("admin@mail.ru");
+            Role userRole = roleDao.findByName("ROLE_USER");
+            if (userRole == null) {
+                userRole = new Role("ROLE_USER");
+                roleDao.save(userRole);
+            }
 
-				Set<Role> adminRoles = new HashSet<>();
-				adminRoles.add(adminRole);
-				adminRoles.add(userRole);
-				admin.setRoles(adminRoles);
+            if (userService.findByEmail("admin@mail.ru") == null) {
+                User admin = new User();
+                admin.setName("admin");
+                admin.setLastName("Adminov");
+                admin.setAge(30);
+                admin.setEmail("admin@mail.ru");
+                admin.setPassword("admin");
 
-				userService.saveUser(admin);
-			}
+                Set<Role> adminRoles = new HashSet<>();
+                adminRoles.add(adminRole);
+                adminRoles.add(userRole);
+                admin.setRoles(adminRoles);
 
-			if (userService.findByName("user") == null) {
-				User user = new User();
-				user.setName("user");
-				user.setPassword("user");
-				user.setEmail("user@mail.ru");
+                userService.saveUser(admin);
+                System.out.println(">>> Admin created: admin@mail.ru / admin");
+            }
 
-				Set<Role> userRoles = new HashSet<>();
-				userRoles.add(userRole);
-				user.setRoles(userRoles);
+            if (userService.findByEmail("user@mail.ru") == null) {
+                User user = new User();
+                user.setName("user");
+                user.setLastName("Userov");
+                user.setAge(25);
+                user.setEmail("user@mail.ru");
+                user.setPassword("user");
 
-				userService.saveUser(user);
-			}
+                Set<Role> userRoles = new HashSet<>();
+                userRoles.add(userRole);
+                user.setRoles(userRoles);
 
-			System.out.println(">>> Проверка данных завершена!");
-		};
-	}
+                userService.saveUser(user);
+                System.out.println(">>> User created: user@mail.ru / user");
+            }
+
+            System.out.println(">>> Data initialization finished!");
+        };
+    }
 
 }
 

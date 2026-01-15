@@ -1,5 +1,6 @@
 package ru.kata.spring.boot_security.demo.dao;
 
+import jakarta.persistence.NoResultException;
 import org.springframework.stereotype.Repository;
 import ru.kata.spring.boot_security.demo.model.User;
 
@@ -49,9 +50,15 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public User getUserById(Long id) {
-        return entityManager.createQuery("SELECT u FROM User u JOIN FETCH u.roles WHERE u.id = :id", User.class)
-                .setParameter("id", id)
-                .getSingleResult();
+        try {
+            return entityManager.createQuery(
+                            "SELECT u FROM User u LEFT JOIN FETCH u.roles WHERE u.id = :id", User.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            System.out.println(">>> DAO: Пользователь с ID " + id + " реально не найден в БД");
+            return null;
+        }
     }
 
     @Override
