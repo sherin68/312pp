@@ -1,5 +1,6 @@
 package ru.kata.spring.boot_security.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import jakarta.persistence.*;
@@ -34,6 +35,7 @@ public class User implements UserDetails {
 
     @NotEmpty(message = "Email не должен быть пустым")
     @Email(message = "Email должен быть валидным")
+    @Column(unique = true)
     private String email;
 
     @NotEmpty(message = "Пароль не должен быть пустым")
@@ -92,11 +94,6 @@ public class User implements UserDetails {
         this.password = password;
     }
 
-    @Override
-    public String getPassword() {
-        return password;
-    }
-
     public Set<Role> getRoles() {
         return roles;
     }
@@ -105,33 +102,44 @@ public class User implements UserDetails {
         this.roles = roles;
     }
 
-
     @Override
+    @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return roles;
     }
 
     @Override
+    @JsonIgnore
+    public String getPassword() {
+        return password;
+    }
+
+    @Override
+    @JsonIgnore
     public String getUsername() {
         return email;
     }
 
     @Override
+    @JsonIgnore
     public boolean isAccountNonExpired() {
         return true;
     }
 
     @Override
+    @JsonIgnore
     public boolean isAccountNonLocked() {
         return true;
     }
 
     @Override
+    @JsonIgnore
     public boolean isCredentialsNonExpired() {
         return true;
     }
 
     @Override
+    @JsonIgnore
     public boolean isEnabled() {
         return true;
     }
