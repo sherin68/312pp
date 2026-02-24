@@ -7,8 +7,6 @@ import java.util.List;
 public interface UserService {
     List<User> listUsers();
 
-    void add(User user);
-
     void saveUser(User user);
 
     void delete(Long id);

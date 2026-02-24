@@ -40,17 +40,18 @@ async function fillAllUsersTable() {
     tableBody.innerHTML = tableHTML;
 }
 
+// СОЗДАНИЕ ПОЛЬЗОВАТЕЛЯ
 document.getElementById('newUserForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
 
     const newUser = {
-        name: form.name.value,
-        lastName: form.lastName.value,
-        age: form.age.value,
-        email: form.email.value,
-        password: form.password.value,
-        roles: getSelectedRoles(form.roles)
+        name: document.getElementById('newName').value,
+        lastName: document.getElementById('newLastName').value,
+        age: parseInt(document.getElementById('newAge').value),
+        email: document.getElementById('newEmail').value,
+        password: document.getElementById('newPassword').value,
+        roles: getSelectedRoles(document.getElementById('newRoles'))
     };
 
     const response = await fetch(API_URL, {
@@ -70,12 +71,13 @@ document.getElementById('newUserForm').addEventListener('submit', async (e) => {
     }
 });
 
+// МОДАЛКА РЕДАКТИРОВАНИЯ
 async function showEditModal(id) {
     const response = await fetch(`${API_URL}/${id}`);
     const user = await response.json();
 
     const form = document.getElementById('editForm');
-    clearErrors(form); // Чистим ошибки с прошлого раза
+    clearErrors(form);
 
     document.getElementById('editId').value = user.id;
     document.getElementById('editName').value = user.name;
@@ -90,18 +92,19 @@ async function showEditModal(id) {
     modal.show();
 }
 
+// ОТПРАВКА РЕДАКТИРОВАНИЯ
 document.getElementById('editForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
 
     const updatedUser = {
-        id: form.id.value,
-        name: form.name.value,
-        lastName: form.lastName.value,
-        age: form.age.value,
-        email: form.email.value,
-        password: form.password.value,
-        roles: getSelectedRoles(form.roles)
+        id: parseInt(document.getElementById('editId').value),
+        name: document.getElementById('editName').value,
+        lastName: document.getElementById('editLastName').value,
+        age: parseInt(document.getElementById('editAge').value),
+        email: document.getElementById('editEmail').value,
+        password: document.getElementById('editPassword').value,
+        roles: getSelectedRoles(document.getElementById('editRoles'))
     };
 
     const response = await fetch(API_URL, {
@@ -119,7 +122,7 @@ document.getElementById('editForm').addEventListener('submit', async (e) => {
     }
 });
 
-
+// УДАЛЕНИЕ
 async function showDeleteModal(id) {
     const response = await fetch(`${API_URL}/${id}`);
     const user = await response.json();
@@ -129,7 +132,7 @@ async function showDeleteModal(id) {
     document.getElementById('delLastName').value = user.lastName;
     document.getElementById('delAge').value = user.age;
     document.getElementById('delEmail').value = user.email;
-    await fillRolesSelect('delRoles', user.roles);
+    await fillRolesSelect('delRoles', user.roles, true);
 
     new bootstrap.Modal(document.getElementById('deleteModal')).show();
 }
@@ -145,8 +148,8 @@ document.getElementById('deleteForm').addEventListener('submit', async (e) => {
     }
 });
 
-
-async function fillRolesSelect(selectId, selectedRoles = []) {
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+async function fillRolesSelect(selectId, selectedRoles = [], isDisabled = false) {
     const select = document.getElementById(selectId);
     const response = await fetch(ROLES_URL);
     const roles = await response.json();
@@ -156,28 +159,39 @@ async function fillRolesSelect(selectId, selectedRoles = []) {
         const option = document.createElement('option');
         option.value = role.id;
         option.text = role.name.replace('ROLE_', '');
-        if (selectedRoles.some(r => r.id === role.id)) option.selected = true;
+        if (selectedRoles.some(r => r.id == role.id || r.name == role.name)) {
+            option.selected = true;
+        }
         select.appendChild(option);
     });
 }
 
 function getSelectedRoles(selectElement) {
     return Array.from(selectElement.selectedOptions).map(opt => ({
-        id: opt.value,
+        id: parseInt(opt.value),
         name: 'ROLE_' + opt.text
     }));
 }
 
 function displayErrors(form, errors) {
     clearErrors(form);
+    console.log("Ошибки от сервера:", errors); // Проверь это в консоли (F12)
+
     Object.keys(errors).forEach(fieldName => {
+        // Ищем инпут по атрибуту name
         const input = form.querySelector(`[name="${fieldName}"]`);
+
         if (input) {
             input.classList.add('is-invalid');
+
+            // Создаем элемент для текста ошибки
             const errorDiv = document.createElement('div');
             errorDiv.className = 'invalid-feedback';
+            errorDiv.style.display = 'block'; // Принудительно показываем
             errorDiv.innerText = errors[fieldName];
-            input.after(errorDiv);
+
+            // Вставляем сразу после инпута
+            input.insertAdjacentElement('afterend', errorDiv);
         }
     });
 }

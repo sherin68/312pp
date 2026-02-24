@@ -38,10 +38,11 @@ public class User implements UserDetails {
     @Column(unique = true)
     private String email;
 
-    @NotEmpty(message = "Пароль не должен быть пустым")
+    @NotBlank(message = "Пароль обязателен")
+    @Size(min = 3, message = "Пароль должен содержать минимум 3 символа")
     private String password;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "users_roles",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
@@ -102,6 +103,20 @@ public class User implements UserDetails {
         this.roles = roles;
     }
 
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        // Используем instanceof, чтобы корректно работало с прокси-классами Hibernate
+        if (!(obj instanceof User)) return false;
+        User user = (User) obj;
+        // Сравниваем ID. Важно: id не должен быть null
+        return id != null && id.equals(user.id);
+    }
+
     @Override
     @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -109,7 +124,6 @@ public class User implements UserDetails {
     }
 
     @Override
-    @JsonIgnore
     public String getPassword() {
         return password;
     }

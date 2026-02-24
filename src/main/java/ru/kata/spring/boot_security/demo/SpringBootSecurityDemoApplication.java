@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import ru.kata.spring.boot_security.demo.dao.RoleDao;
+import ru.kata.spring.boot_security.demo.repositories.RoleRepository;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.UserService;
@@ -16,7 +16,7 @@ import java.util.Set;
 
 @SpringBootApplication
 @EntityScan("ru.kata.spring.boot_security.demo.model")
-@EnableJpaRepositories("ru.kata.spring.boot_security.demo.dao")
+@EnableJpaRepositories("ru.kata.spring.boot_security.demo.repositories")
 public class SpringBootSecurityDemoApplication {
     public static void main(String[] args) {
         SpringApplication.run(SpringBootSecurityDemoApplication.class, args);
@@ -24,18 +24,18 @@ public class SpringBootSecurityDemoApplication {
 
 
     @Bean
-    public CommandLineRunner initData(UserService userService, RoleDao roleDao) {
+    public CommandLineRunner initData(UserService userService, RoleRepository roleRepository) {
         return args -> {
-            Role adminRole = roleDao.findByName("ROLE_ADMIN");
+            Role adminRole = roleRepository.findByName("ROLE_ADMIN");
             if (adminRole == null) {
                 adminRole = new Role("ROLE_ADMIN");
-                roleDao.save(adminRole);
+                roleRepository.save(adminRole);
             }
 
-            Role userRole = roleDao.findByName("ROLE_USER");
+            Role userRole = roleRepository.findByName("ROLE_USER");
             if (userRole == null) {
                 userRole = new Role("ROLE_USER");
-                roleDao.save(userRole);
+                roleRepository.save(userRole);
             }
 
             if (userService.findByEmail("admin@mail.ru") == null) {
