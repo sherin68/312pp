@@ -15,7 +15,7 @@ import java.util.List;
 @Service
 public class UserServiceImpl implements UserService, UserDetailsService {
 
-    private final UserRepository userRepository; // Заменили Dao на Repository
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
@@ -36,7 +36,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public List<User> listUsers() {
-        return userRepository.findAll(); // Стандартный метод репозитория
+        return userRepository.findAll();
     }
 
     @Override
@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     @Override
     @Transactional
     public void delete(Long id) {
-        userRepository.deleteById(id); // Стандартный метод репозитория
+        userRepository.deleteById(id);
     }
 
     @Override
@@ -60,11 +60,9 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     public void update(User user) {
         User existingUser = userRepository.findById(user.getId()).get();
 
-        // Если пришел пустой пароль - оставляем старый из базы
         if (user.getPassword() == null || user.getPassword().isEmpty()) {
             user.setPassword(existingUser.getPassword());
         } else {
-            // Если пароль ввели - шифруем его
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         userRepository.save(user);
@@ -85,6 +83,6 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public User findByName(String email) {
-        return userRepository.findByEmail(email); // Проверь имя метода в UserRepository
+        return userRepository.findByEmail(email);
     }
 }

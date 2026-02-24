@@ -66,7 +66,6 @@ public class AdminRestController {
         return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
-    // Вспомогательный метод для сборки ошибок в JSON
     private Map<String, String> getErrorMap(BindingResult bindingResult) {
         return bindingResult.getFieldErrors().stream()
                 .collect(Collectors.toMap(

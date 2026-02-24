@@ -110,10 +110,8 @@ public class User implements UserDetails {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        // Используем instanceof, чтобы корректно работало с прокси-классами Hibernate
         if (!(obj instanceof User)) return false;
         User user = (User) obj;
-        // Сравниваем ID. Важно: id не должен быть null
         return id != null && id.equals(user.id);
     }
 

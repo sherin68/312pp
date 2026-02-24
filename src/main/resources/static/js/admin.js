@@ -40,7 +40,6 @@ async function fillAllUsersTable() {
     tableBody.innerHTML = tableHTML;
 }
 
-// СОЗДАНИЕ ПОЛЬЗОВАТЕЛЯ
 document.getElementById('newUserForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -71,7 +70,6 @@ document.getElementById('newUserForm').addEventListener('submit', async (e) => {
     }
 });
 
-// МОДАЛКА РЕДАКТИРОВАНИЯ
 async function showEditModal(id) {
     const response = await fetch(`${API_URL}/${id}`);
     const user = await response.json();
@@ -92,7 +90,6 @@ async function showEditModal(id) {
     modal.show();
 }
 
-// ОТПРАВКА РЕДАКТИРОВАНИЯ
 document.getElementById('editForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -122,7 +119,6 @@ document.getElementById('editForm').addEventListener('submit', async (e) => {
     }
 });
 
-// УДАЛЕНИЕ
 async function showDeleteModal(id) {
     const response = await fetch(`${API_URL}/${id}`);
     const user = await response.json();
@@ -148,7 +144,6 @@ document.getElementById('deleteForm').addEventListener('submit', async (e) => {
     }
 });
 
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 async function fillRolesSelect(selectId, selectedRoles = [], isDisabled = false) {
     const select = document.getElementById(selectId);
     const response = await fetch(ROLES_URL);
@@ -175,22 +170,19 @@ function getSelectedRoles(selectElement) {
 
 function displayErrors(form, errors) {
     clearErrors(form);
-    console.log("Ошибки от сервера:", errors); // Проверь это в консоли (F12)
+    console.log("Ошибки от сервера:", errors);
 
     Object.keys(errors).forEach(fieldName => {
-        // Ищем инпут по атрибуту name
         const input = form.querySelector(`[name="${fieldName}"]`);
 
         if (input) {
             input.classList.add('is-invalid');
 
-            // Создаем элемент для текста ошибки
             const errorDiv = document.createElement('div');
             errorDiv.className = 'invalid-feedback';
-            errorDiv.style.display = 'block'; // Принудительно показываем
+            errorDiv.style.display = 'block';
             errorDiv.innerText = errors[fieldName];
 
-            // Вставляем сразу после инпута
             input.insertAdjacentElement('afterend', errorDiv);
         }
     });
